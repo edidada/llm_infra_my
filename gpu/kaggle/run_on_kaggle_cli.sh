@@ -29,8 +29,12 @@ info() { echo "[kaggle-cli] $*"; }
 
 USERNAME="${KAGGLE_USERNAME:-}"
 if [ -z "$USERNAME" ]; then
+  # 新版 Kaggle CLI 2.x 支持 ~/.kaggle/access_token（KGAT_ 令牌），`config view` 会显示当前用户名
+  USERNAME="$("$KAGGLE_BIN" config view 2>/dev/null | sed -n 's/^- username: //p' | head -1)"
+fi
+if [ -z "$USERNAME" ]; then
   CRED="${KAGGLE_CONFIG_DIR:-$HOME/.kaggle}/kaggle.json"
-  [ -f "$CRED" ] || die "未找到凭据 $CRED，且未设置 KAGGLE_USERNAME。请按 kaggle_scripts/README.md 放置 kaggle.json 并 chmod 600。"
+  [ -f "$CRED" ] || die "无法获取 Kaggle 用户名：请配置 ~/.kaggle/access_token 或 ~/.kaggle/kaggle.json（见 kaggle_scripts/README.md），或设置 KAGGLE_USERNAME。"
   USERNAME="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["username"])' "$CRED")"
 fi
 [ -n "$USERNAME" ] || die "无法从凭据中取得 Kaggle 用户名（请检查 KAGGLE_USERNAME 或 kaggle.json）"
