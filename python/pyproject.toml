@@ -1,0 +1,14 @@
+[project]
+name = "llm-infra-my"
+version = "0.1.0"
+description = "面向新手的 LLM Infra 多语言动手工程：Python 主线"
+requires-python = ">=3.15"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

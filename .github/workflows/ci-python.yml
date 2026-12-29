@@ -1,0 +1,26 @@
+name: ci-python
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "python/**"
+      - ".github/workflows/ci-python.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Install test dependencies
+        run: python -m pip install pytest==9.2.0
+      - name: Run pytest
+        working-directory: python
+        run: pytest
