@@ -143,3 +143,31 @@ K8s 集群调度、GPU 虚拟化/MIG、多租户隔离、弹性扩缩容。
 小团队全栈化：万亿 Token 上线不扩招，意味着一个人要能覆盖“推理框架调优 + 调度部署 + 压测定位”多个环节，纯做某一小块的岗位在减少。
 
 金融行业对标时要注意：金融客户多要求私有化、合规、高可用，虽然不直接做万亿 Token，但同样需要能快速把开源推理框架落地、做国产化适配和成本压缩的人，这与截图中的“高杠杆、快交付”需求本质一致。
+
+---
+
+## 配套教学工程（多语言 · 面向新手 · step-by-step）
+
+本仓库在以上行业分析之外，提供一套可直接照着学的 LLM Infra 入门工程，覆盖推理引擎核心机制、推理网关与部署：
+
+| 目录 | 语言/技术 | 内容 |
+| --- | --- | --- |
+| [`docs/`](docs/) | Markdown | [需求细节](docs/需求细节.md) · [PRD](docs/PRD.md) · [概要设计](docs/概要设计.md) · [详细设计](docs/详细设计.md) · [测试计划](docs/测试计划.md) · [部署计划](docs/部署计划.md) · [CI 运行记录](docs/github_action/CI运行记录.md) |
+| [`python/`](python/) | Python 3.15（零依赖） | ByteBPE 分词器、PagedKVCache、RadixCache 前缀缓存、连续批处理调度器（chunked prefill / 抢占）、采样器、TTFT/TPOT 指标、迷你推理引擎 + CLI `demo`/`simulate` |
+| [`cpp/`](cpp/) | C++17 + CMake | 分页块分配器、Radix 前缀树、环形队列、CPU 版 Paged Attention（朴素 + online softmax） |
+| [`go/`](go/) | Go 1.27（标准库） | 令牌桶限流器、推理网关（`/healthz`、`/metrics`、`/v1/completions` 轮询转发与限流） |
+| [`rust/`](rust/) | Rust 1.100（零依赖） | 令牌桶限流器、Prometheus 风格延迟直方图（分桶 + 分位数估计） |
+| [`gpu/`](gpu/) | CUDA / Triton（**不在 CI 运行，需 GPU 机器实测**） | CUDA：向量加、行 softmax、Paged Attention decode kernel；Triton：Paged Attention decode + pytest + decode 基准脚本 |
+| [`deploy/`](deploy/) | Docker / Docker Compose / Kubernetes | CPU 演示镜像、网关镜像、K8s 清单（Deployment/Service/HPA/Kueue Job 示例） |
+
+### 快速开始
+
+- **Python 主线**（可在本机直接运行，无需编译）：
+  ```bash
+  PYTHONPATH=python/src python -m llm_infra demo
+  PYTHONPATH=python/src python -m llm_infra simulate
+  ```
+- **学习顺序**：先读 `docs/需求细节.md` → `docs/PRD.md` → `docs/概要设计.md` → `docs/详细设计.md`，再按 `python/` → `cpp/` → `go/` → `rust/` → `deploy/` 看代码与测试；每个功能独立 commit，可 `git log --oneline` 逐步对照。
+- **编译验证**：C++ / Go / Rust / Docker / K8s 清单均由 GitHub Actions 在云端编译测试（`.github/workflows/ci-*.yml`），本机不需要装编译器；运行结论见 [docs/github_action/CI运行记录.md](docs/github_action/CI运行记录.md)。
+- **GPU 实验**：见 [`gpu/README.md`](gpu/README.md)，在 NVIDIA GPU 机器上手动执行 `make ARCH=sm_XX run` 与 `pytest gpu/triton -q`。
+- **部署**：见 [`docs/部署计划.md`](docs/部署计划.md) 与 [`deploy/k8s/README.md`](deploy/k8s/README.md)。
