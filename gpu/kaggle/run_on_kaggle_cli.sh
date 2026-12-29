@@ -50,7 +50,7 @@ cp "$NOTEBOOK_SRC" "$WORK_DIR/gpu_test_kaggle.ipynb"
 cat > "$WORK_DIR/kernel-metadata.json" <<EOF
 {
   "id": "${KERNEL_ID}",
-  "title": "LLM Infra GPU Test (T4)",
+  "title": "${KERNEL_SLUG}",
   "code_file": "gpu_test_kaggle.ipynb",
   "language": "python",
   "kernel_type": "notebook",
