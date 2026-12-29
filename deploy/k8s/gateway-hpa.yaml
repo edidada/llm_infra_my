@@ -1,0 +1,23 @@
+# 水平自动扩缩容示例：CPU 平均利用率超过 70% 时扩容，副本数 1~5。
+# 前提：集群已安装 metrics-server，否则 HPA 无法读取 CPU 利用率。
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: llm-infra-gateway
+  namespace: llm-infra
+  labels:
+    app: llm-infra-gateway
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: llm-infra-gateway
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

@@ -1,0 +1,17 @@
+# 集群内访问入口：ClusterIP 80 端口 → 容器 8080 端口。
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-infra-gateway
+  namespace: llm-infra
+  labels:
+    app: llm-infra-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: llm-infra-gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

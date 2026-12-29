@@ -1,0 +1,32 @@
+# Kueue 队列化 Job 示例（可选）。
+# 前提：集群已安装 Kueue，并且已创建名为 user-queue 的 LocalQueue / ClusterQueue；
+# 否则该 Job 会一直处于挂起状态（Kueue 未安装时会忽略此标签并按普通 Job 调度）。
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: llm-infra-demo-job
+  namespace: llm-infra
+  labels:
+    app.kubernetes.io/part-of: llm-infra
+    kueue.x-k8s.io/queue-name: user-queue
+spec:
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        kueue.x-k8s.io/queue-name: user-queue
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: demo
+          image: llm-infra-demo:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "llm_infra"]
+          args: ["demo"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi

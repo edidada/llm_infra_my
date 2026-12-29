@@ -1,0 +1,55 @@
+# 推理网关 Deployment 示例：
+# 实际部署前请修改 image 为你的镜像仓库地址，并把 GATEWAY_BACKENDS 改为真实后端地址。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-infra-gateway
+  namespace: llm-infra
+  labels:
+    app: llm-infra-gateway
+    app.kubernetes.io/part-of: llm-infra
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: llm-infra-gateway
+  template:
+    metadata:
+      labels:
+        app: llm-infra-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: llm-infra-gateway:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GATEWAY_LISTEN
+              value: ":8080"
+            - name: GATEWAY_BACKENDS
+              value: "http://llm-infra-backend-0:9001,http://llm-infra-backend-1:9001"
+            - name: GATEWAY_CAPACITY
+              value: "100"
+            - name: GATEWAY_RPS
+              value: "50"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
