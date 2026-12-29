@@ -24,3 +24,13 @@ jobs:
       - name: Run pytest
         working-directory: python
         run: pytest
+      - name: Smoke test demo
+        working-directory: python
+        env:
+          PYTHONPATH: src
+        run: python -m llm_infra demo
+      - name: Smoke test simulate
+        working-directory: python
+        env:
+          PYTHONPATH: src
+        run: python -m llm_infra simulate
