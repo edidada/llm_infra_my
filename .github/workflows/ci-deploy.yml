@@ -24,16 +24,16 @@ jobs:
       - name: Run simulate smoke
         run: docker run --rm llm-infra-demo:ci simulate
 
-  k8s-dry-run:
+  k8s-validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.x"
+      # 无集群环境下 `kubectl apply --dry-run=client` 仍会向 API Server 做 RESTMapper 发现而失败，
+      # 因此用 kubeconform 做离线 schema 校验（版本由 freshpin resolve github:yannh/kubeconform 解析）。
+      - name: Install kubeconform
+        run: go install github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
       - name: Validate manifests
-        run: |
-          if ! command -v kubectl >/dev/null 2>&1; then
-            echo "kubectl not found on runner; cannot validate deploy/k8s/" >&2
-            exit 1
-          fi
-          # --validate=false：无集群时跳过向 API Server 拉取 OpenAPI schema 的在线校验，
-          # 只做 YAML 解析与对象结构/必填字段的本地校验
-          kubectl apply --dry-run=client --validate=false -f deploy/k8s/
+        run: kubeconform -strict -summary -output text deploy/k8s/

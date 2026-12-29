@@ -15,9 +15,15 @@
 ## 清单校验（不连接集群，CI 自动执行）
 
 ```bash
-# --validate=false 跳过向 API Server 拉取 OpenAPI 的在线校验（没有集群时也能跑）
-kubectl apply --dry-run=client --validate=false -f deploy/k8s/
+# 方式一（CI 使用，无需集群）：kubeconform 按 OpenAPI schema 严格校验
+go install github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
+kubeconform -strict -summary -output text deploy/k8s/
+
+# 方式二（本机已有可访问集群时）：kubectl 客户端干跑
+kubectl apply --dry-run=client -f deploy/k8s/
 ```
+
+> 注意：没有集群时 `kubectl apply --dry-run=client` 仍会连接 API Server 做资源类型发现，报 `connection refused`，因此 CI 改用 kubeconform。
 
 ## 实际部署
 
