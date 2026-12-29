@@ -1,0 +1,24 @@
+# 可选：本地一键拉起演示服务（需要本机安装 Docker Compose 插件）。
+# 用法：cd deploy/docker && docker compose up --build demo
+#      cd deploy/docker && docker compose up --build gateway（需先把 GATEWAY_BACKENDS 改成真实后端地址）
+services:
+  demo:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: llm-infra-demo:local
+
+  gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/gateway.Dockerfile
+    image: llm-infra-gateway:local
+    environment:
+      # 请按实际部署改为真实推理后端地址（逗号分隔）；这里仅为占位示例
+      GATEWAY_BACKENDS: http://host.docker.internal:9001
+      GATEWAY_RPS: "50"
+      GATEWAY_CAPACITY: "100"
+    ports:
+      - "8080:8080"
+    profiles:
+      - gateway

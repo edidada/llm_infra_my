@@ -1,0 +1,37 @@
+name: ci-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/**"
+      - "python/**"
+      - ".github/workflows/ci-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build demo image
+        run: docker build -f deploy/docker/Dockerfile -t llm-infra-demo:ci .
+      - name: Run demo smoke
+        run: docker run --rm llm-infra-demo:ci
+      - name: Run simulate smoke
+        run: docker run --rm llm-infra-demo:ci simulate
+
+  k8s-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate manifests
+        run: |
+          if ! command -v kubectl >/dev/null 2>&1; then
+            echo "kubectl not found on runner; cannot validate deploy/k8s/" >&2
+            exit 1
+          fi
+          kubectl apply --dry-run=client -f deploy/k8s/
