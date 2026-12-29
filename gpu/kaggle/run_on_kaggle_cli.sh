@@ -74,25 +74,42 @@ echo "$PUSH_OUT"
 # ---------- 3) 轮询状态 ----------
 info "轮询状态（每 ${POLL_INTERVAL}s，最长 ${MAX_WAIT_SECONDS}s）..."
 START_TS=$(date +%s)
-LAST_STATUS=""
+LAST_STATE=""
+FINAL_STATE=""
 while :; do
   STATUS_OUT="$("$KAGGLE_BIN" kernels status "$KERNEL_ID" 2>&1 || true)"
-  STATUS_LOWER="$(echo "$STATUS_OUT" | tr '[:upper:]' '[:lower:]')"
-  if [ "$STATUS_OUT" != "$LAST_STATUS" ]; then
-    info "status: $(echo "$STATUS_OUT" | tr '\n' ' ')"
-    LAST_STATUS="$STATUS_OUT"
+  # 只认形如 KernelWorkerStatus.XXX 的状态枚举；网络抖动/SSL 错误不当作终态，继续重试
+  STATE="$(echo "$STATUS_OUT" | grep -oE 'KernelWorkerStatus\.[A-Z_]+' | head -1 || true)"
+  if [ -n "$STATE" ] && [ "$STATE" != "$LAST_STATE" ]; then
+    info "status: $STATE"
+    LAST_STATE="$STATE"
   fi
-  case "$STATUS_LOWER" in
-    *complete*|*error*|*cancel*|*fail*)
+  case "$STATE" in
+    KernelWorkerStatus.COMPLETE)
+      FINAL_STATE="COMPLETE"
       break
+      ;;
+    KernelWorkerStatus.ERROR|KernelWorkerStatus.CANCEL*|KernelWorkerStatus.FAIL*)
+      FINAL_STATE="$STATE"
+      break
+      ;;
+    KernelWorkerStatus.QUEUED|KernelWorkerStatus.RUNNING|KernelWorkerStatus.PENDING|KernelWorkerStatus.NEW_SCRIPT|KernelWorkerStatus.BUILDING)
+      ;;
+    *)
+      info "查询出现临时错误，稍后重试：$(echo "$STATUS_OUT" | tail -1)"
       ;;
   esac
   NOW_TS=$(date +%s)
+  if [ "$STATE" = "KernelWorkerStatus.QUEUED" ] && [ $((NOW_TS - START_TS)) -gt 0 ] && [ $(((NOW_TS - START_TS) % 300)) -lt "$POLL_INTERVAL" ]; then
+    info "仍在排队（已等待 $((NOW_TS - START_TS))s）：免费 GPU 队列较长时可能需要 10~20 分钟；"
+    info "若长时间无进展，请确认 Kaggle 账号已完成手机验证（GPU/Internet 需要），或打开 https://www.kaggle.com/code/${KERNEL_ID} 查看"
+  fi
   if [ $((NOW_TS - START_TS)) -ge "$MAX_WAIT_SECONDS" ]; then
-    die "等待超时（${MAX_WAIT_SECONDS}s），最后状态：$STATUS_OUT"
+    die "等待超时（${MAX_WAIT_SECONDS}s），最后状态：${STATE:-未知}"
   fi
   sleep "$POLL_INTERVAL"
 done
+info "最终状态：$FINAL_STATE"
 
 # ---------- 4) 下载输出 ----------
 info "下载 /kaggle/working 输出到 $WORK_DIR/output ..."
