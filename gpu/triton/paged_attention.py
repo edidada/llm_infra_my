@@ -55,7 +55,7 @@ def paged_attention_decode_kernel(
     l_i = 0.0
     acc = tl.zeros([BLOCK_D], dtype=tl.float32)
 
-    for pos in range(0, seq_len):
+    for pos in tl.range(0, seq_len):
         logical_block = pos // block_size
         block_offset = pos % block_size
         phys_block = tl.load(block_table_ptr + pid * stride_bt_b + logical_block * stride_bt_s)
