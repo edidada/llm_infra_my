@@ -15,7 +15,8 @@
 ## 清单校验（不连接集群，CI 自动执行）
 
 ```bash
-kubectl apply --dry-run=client -f deploy/k8s/
+# --validate=false 跳过向 API Server 拉取 OpenAPI 的在线校验（没有集群时也能跑）
+kubectl apply --dry-run=client --validate=false -f deploy/k8s/
 ```
 
 ## 实际部署

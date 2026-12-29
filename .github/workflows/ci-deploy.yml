@@ -34,4 +34,6 @@ jobs:
             echo "kubectl not found on runner; cannot validate deploy/k8s/" >&2
             exit 1
           fi
-          kubectl apply --dry-run=client -f deploy/k8s/
+          # --validate=false：无集群时跳过向 API Server 拉取 OpenAPI schema 的在线校验，
+          # 只做 YAML 解析与对象结构/必填字段的本地校验
+          kubectl apply --dry-run=client --validate=false -f deploy/k8s/
