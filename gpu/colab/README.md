@@ -7,7 +7,18 @@
 2. 菜单 **代码执行程序 → 更改运行时类型 → 硬件加速器选 GPU**（免费 T4 即可；Pro 可选 L4 / A100）并保存。
 3. 依次运行代码格（典型 T4 环境 1~2 分钟跑完）。
 
-## 方式二：纯命令行（或自建 Colab 控制脚本）
+## 方式二：WSL `colab` CLI 一次性运行（跑完自动 stop，推荐自动化）
+
+```bash
+# WSL 中，在仓库根目录（先 checkout edidada/colab-gpu-test）
+colab run --gpu T4 --timeout 600 -s llm-infra-gpu gpu/colab/run_colab_oneshot.py
+```
+
+- `colab run` = 新建 T4 VM → 执行 `run_colab_oneshot.py`（克隆本分支并运行 `run_gpu_tests.sh`，逐行流式打印输出）→ **无论成功失败都会自动 `colab stop` 释放 VM**，不留计费会话。
+- 跑完可确认：`colab sessions`（应显示 No active sessions）与 `colab usage`（Usage rate 0.00/hr）。
+- 实测结论归档在 [`docs/github_action/GPU实测记录.md`](../../docs/github_action/GPU实测记录.md)（2026-12-29 T4 全部通过）。
+
+## 方式三：纯命令行（或自建 Colab 控制脚本）
 
 ```bash
 !git clone -q --branch edidada/colab-gpu-test https://github.com/edidada/llm_infra_my.git /content/llm_infra_my
