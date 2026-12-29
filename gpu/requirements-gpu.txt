@@ -1,0 +1,5 @@
+# GPU 实验依赖（版本由 freshpin 解析并固定；请与 docs/详细设计.md 第 0 节保持一致）
+torch==2.16.0
+triton==3.9.0
+numpy==2.5.5
+pytest==9.2.0
