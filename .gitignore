@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# C++
+cpp/build/
+cmake-build-*/
+
+# Go
+go/bin/
+*.test
+
+# Rust
+rust/target/
+
+# CUDA（GPU 实验代码的编译产物）
+gpu/cuda/*.o
+gpu/cuda/test_kernels
+gpu/cuda/build/
+gpu/triton/__pycache__/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
